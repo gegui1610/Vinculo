@@ -51,6 +51,10 @@ label,.nav-title,.hd{text-transform:uppercase;letter-spacing:.14em}label{display
 .sheet-layout{grid-template-columns:minmax(0,1fr);gap:10px}.sheet-nav{position:relative;top:auto;flex-direction:row;overflow-x:auto;white-space:nowrap;padding:8px;align-items:center;border-radius:99px}}
 @media(max-width:480px){header{gap:8px;padding:8px 10px 8px 14px}header h1{font-size:28px}header #who{display:none}main#app{padding:14px 10px}.pn{padding:14px;border-radius:22px}.g3{gap:8px}.ab{grid-template-columns:30px repeat(4,minmax(0,1fr));gap:4px}.sk{grid-template-columns:minmax(80px,1.3fr) repeat(5,minmax(0,1fr));gap:3px;font-size:12px}.hd{font-size:8px;letter-spacing:0}.sk input{padding:5px 1px}.o{min-width:0;padding:5px 2px;font-size:12px}.prof-choice{align-items:stretch;flex-direction:column}.prof-choice select{width:100%}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+#notes{align-items:start}
+summary{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;list-style:none;font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.22em;min-height:32px}
+summary::-webkit-details-marker{display:none}summary::after{content:"+";flex:none;width:32px;height:32px;border-radius:50%;background:#fff;color:#0c0c0e;display:grid;place-items:center;font-size:20px;letter-spacing:0}
+details[open]>summary{margin-bottom:14px}details[open]>summary::after{content:"−"}
 </style>
 </head>
 <body>
@@ -59,7 +63,7 @@ label,.nav-title,.hd{text-transform:uppercase;letter-spacing:.14em}label{display
 <script type="module">import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const SUPABASE_URL='https://gzdhpporzqtzebswfwmr.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_qvaPaP7pQZSGZCSqUhXVmw_keFokv0e';
-const CL={emi:{n:'Emissário',pe:6,pv:6,b:.75,s:[0,1,1],k:6,key:'car',c:'ac at bl co cu di ds en fu in me pe pi pr pf se'},
+const CL={emi:{n:'Emissário',pe:6,pv:6,b:.75,s:[0,1,1],k:8,key:'car',c:'ac at bl co cu di ds en fu in me pe pi pr pf se'},
 mec:{n:'Mecânico',pe:6,pv:6,b:.75,s:[1,1,0],k:4,key:'int',c:'at cn co en me pe pi pf'},
 mis:{n:'Místico',pe:6,pv:6,b:.75,s:[0,0,1],k:6,key:'sab',c:'bl cb cu di ds in me mi pe pf se so'},
 ope:{n:'Operativo',pe:6,pv:6,b:.75,s:[0,1,1],k:8,key:'des',c:'ac at bl co cu ds en fu in me pe pi pr pf se so'},
@@ -164,12 +168,13 @@ function openSheet(id){
   ${row3('Arremesso','ar',['Mod. For',O('ar_a')],['Variados',I('ar_m','number')])}</div>
   <div class="pn" id="attacks"><h3>Armas</h3>${[0,1,2,3].map(i=>`<div class="wp">${I('arm.'+i+'.n','text','placeholder="Arma"')}${I('arm.'+i+'.b','text','placeholder="Bônus de ataque"')}${I('arm.'+i+'.d','text','placeholder="Dano"')}${I('arm.'+i+'.c','text','placeholder="Crítico"')}${I('arm.'+i+'.a','text','placeholder="Alcance"')}</div>`).join('')}</div>
   </div></div>
-  <div class="g2" id="notes"><div class="pn"><h3>Habilidades</h3><textarea data-k="hab" ${ed?'':'disabled'}></textarea></div><div class="pn"><h3>Talentos e proficiências</h3><textarea data-k="tal" ${ed?'':'disabled'}></textarea></div>
-  <div class="pn"><h3>Equipamentos</h3><textarea data-k="eq" ${ed?'':'disabled'}></textarea><div class="row" style="margin-top:8px"><div><label>Créditos</label>${I('cred')}</div><div><label>Volume total</label>${I('vol')}</div></div></div>
-  <div class="pn"><h3>Magias conhecidas</h3><textarea data-k="mag" ${ed?'':'disabled'}></textarea></div>
-  <div class="pn"><h3>Idiomas</h3><textarea data-k="idi" ${ed?'':'disabled'}></textarea></div><div class="pn"><h3>${camp.gm===me?'Anotações':'Anotações da ficha'}</h3><textarea data-k="nota" ${ed?'':'disabled'}></textarea></div></div></div></div>`;
+  <div class="g2" id="notes"><details class="pn"><summary>Habilidades</summary><textarea data-k="hab" ${ed?'':'disabled'}></textarea></details><details class="pn"><summary>Talentos e proficiências</summary><textarea data-k="tal" ${ed?'':'disabled'}></textarea></details>
+  <details class="pn"><summary>Equipamentos</summary><textarea data-k="eq" ${ed?'':'disabled'}></textarea><div class="row" style="margin-top:8px"><div><label>Créditos</label>${I('cred')}</div><div><label>Volume total</label>${I('vol')}</div></div></details>
+  <details class="pn"><summary>Magias conhecidas</summary><textarea data-k="mag" ${ed?'':'disabled'}></textarea></details>
+  <details class="pn"><summary>Idiomas</summary><textarea data-k="idi" ${ed?'':'disabled'}></textarea></details><details class="pn"><summary>${camp.gm===me?'Anotações':'Anotações da ficha'}</summary><textarea data-k="nota" ${ed?'':'disabled'}></textarea></details></div></div></div>`;
   const fill=()=>$$('[data-k]').forEach(el=>{if(el===document.activeElement)return;const v=gp(cur.d,el.dataset.k);el.value=v??''});
   fill();
+  $$('#notes details').forEach(x=>x.open=$$('[data-k]:not(select)',x).some(e=>e.value));
   const calc=()=>{const d=cur.d,x=derive(d),k=CL[d.classe],S=(i,v)=>$$(`[data-o="${i}"]`).forEach(e=>e.textContent=v);
     AT.forEach(([a])=>{S('m_'+a,sg(md(+d.at[a]||10)));S('a_'+a,d.ap[a]!==''&&d.ap[a]!=null?sg(md(+d.ap[a])):'—')});
     SK.forEach(([key,,a,,tr])=>{const r=Math.min(+d.nivel||1,+d.g[key]||0),cl=x.cls.includes(key),ability=key==='pf'?(d.prof_attr||'car'):a;S('s_'+key,tr&&r<1?'—':sg(x.sk[key]));S('c_'+key,cl&&r>0?'+3':'0');S('t_'+key,sg(em(d,ability)));$('#n_'+key).textContent=$('#n_'+key).textContent.replace(/\([^)]*\)$/,`(${ability.toUpperCase()})`);$('#n_'+key).style.color=cl?'var(--au)':''});
