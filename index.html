@@ -762,10 +762,23 @@ function login(message=''){
   $('#signup').onclick=async()=>{const email=$('#auth-email').value.trim(),password=$('#auth-password').value;if(!email||password.length<6){showErr($('#auth-msg'),'Informe um e-mail e uma senha com pelo menos 6 caracteres.');return}showErr($('#auth-msg'),'Criando conta…');const {data,error}=await supabase.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});showErr($('#auth-msg'),error?.message||(data.session?'Conta criada.':'Conta criada. Confira seu e-mail para confirmar o cadastro.'))};
 }
 async function init(){
-  supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});
-  $('#logout').onclick=async()=>{await supabase.auth.signOut()};
-  const {data:{session}}=await supabase.auth.getSession();applySession(session);
-  supabase.auth.onAuthStateChange((_event,next)=>{setTimeout(()=>applySession(next),0)});
+  try{
+    supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});
+    $('#logout').onclick=async()=>{await supabase.auth.signOut()};
+    // Não deixa a tela inicial presa indefinidamente se a leitura da sessão falhar.
+    const sessionResult=await Promise.race([
+      supabase.auth.getSession(),
+      new Promise((_,reject)=>setTimeout(()=>reject(new Error('A conexão com a autenticação demorou demais. Verifique sua internet e tente novamente.')),10000))
+    ]);
+    applySession(sessionResult?.data?.session||null);
+    supabase.auth.onAuthStateChange((_event,next)=>{setTimeout(()=>applySession(next),0)});
+    window.__alexandriaBooted=true;
+  }catch(error){
+    console.error('Falha ao iniciar Alexandria:',error);
+    try{login();}catch(renderError){console.error(renderError)}
+    const msg=$('#auth-msg')||$('#app');
+    if(msg)showErr(msg,'Não foi possível conectar ao serviço de autenticação. Verifique sua internet e recarregue a página. Detalhe: '+(error?.message||'erro desconhecido'));
+  }
 }
 function applySession(session){
   const next=session?.user?.id||null;
@@ -1026,6 +1039,18 @@ init();
     }
   },true);
 })();
+</script>
+
+
+<script>
+/* Proteção de inicialização: evita deixar o usuário preso no texto "Carregando". */
+setTimeout(function(){
+  if(window.__alexandriaBooted) return;
+  var app=document.getElementById('app');
+  if(app && /Carregando…|Carregando\.\.\./.test(app.textContent||'')){
+    app.innerHTML='<section class="pn" role="alert"><h2>Não foi possível iniciar o Alexandria</h2><p>O navegador não conseguiu carregar o módulo de autenticação. Confira a conexão com a internet, desative bloqueadores para este site e recarregue a página.</p><p style="font-size:12px;opacity:.7">Se continuar acontecendo, abra o Console do navegador (F12) e envie a mensagem vermelha de erro.</p><button onclick="location.reload()">Tentar novamente</button></section>';
+  }
+},12000);
 </script>
 
 </body>
