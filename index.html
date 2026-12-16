@@ -949,7 +949,6 @@ function mountAlexSidebar(){
  $('#side-logout').onclick=()=>$('#logout')?.click();
 }
 function setSideActive(id){$$('#alex-sidebar nav button').forEach(b=>b.classList.toggle('active',b.id===id))}
-function addLibraryButton(){} function addProfileButton(){}
 async function readMyProfile(){
  const {data:{user}}=await supabase.auth.getUser();const meta=user?.user_metadata||{};
  let row=null;try{const r=await supabase.from('profiles').select('*').eq('id',me).maybeSingle();if(!r.error)row=r.data}catch(e){}
